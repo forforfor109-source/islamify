@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// Islamic Verification & Scholar Connect WebApp
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Madhab {
+  HANAFI
+  SHAFII
+  MALIKI
+  HANBALI
+  GENERAL
+}
+
+enum Language {
+  EN
+  UR
+}
+
+enum HadithGrade {
+  SAHIH
+  HASAN
+  DAIF
+  MAWDU
+  UNKNOWN
+}
+
+model User {
+  id             String     @id @default(cuid())
+  clerkId        String     @unique
+  email          String     @unique
+  name           String?
+  madhab         Madhab     @default(GENERAL)
+  language       Language   @default(EN)
+  savedQuestions Question[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  text      String
+  answer    String?
+  madhab    Madhab
+  language  Language
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  sources   Source[]
+  createdAt DateTime @default(now())
+}
+
+model Source {
+  id         String      @id @default(cuid())
+  type       String
+  reference  String
+  text       String
+  grade      HadithGrade?
+  questionId String
+  question   Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Scholar {
+  id              String   @id @default(cuid())
+  name            String
+  madhab          Madhab
+  specializations String
+  languages       String
+  whatsappNumber  String
+  bio             String
+  photoUrl        String?
+  isVerified      Boolean  @default(false)
+  isAvailable     Boolean  @default(true)
+  rating          Float    @default(0)
+  reviewCount     Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model HadithCheck {
+  id          String   @id @default(cuid())
+  inputText   String
+  grade       HadithGrade
+  book        String?
+  volume      String?
+  hadithNo    String?
+  narrator    String?
+  explanation String?
+  createdAt   DateTime @default(now())
+}
